@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic AI in Wealth Management — IBM Client Engineering</title>
+  <meta name="description" content="Augmenting Wealth Management with watsonx — Agentic AI that drives productivity for financial advisors." />
+  <style>
+    /* ── IBM Carbon Design Tokens ── */
+    :root {
+      --cds-background: #ffffff;
+      --cds-background-hover: #e8e8e8;
+      --cds-layer-01: #f4f4f4;
+      --cds-layer-02: #e0e0e0;
+      --cds-border-subtle: #e0e0e0;
+      --cds-border-strong: #8d8d8d;
+      --cds-text-primary: #161616;
+      --cds-text-secondary: #525252;
+      --cds-text-placeholder: #a8a8a8;
+      --cds-text-inverse: #ffffff;
+      --cds-link-primary: #0f62fe;
+      --cds-link-hover: #0043ce;
+      --cds-interactive: #0f62fe;
+      --cds-focus: #0f62fe;
+      --cds-brand-01: #0f62fe;
+      --cds-brand-02: #001141;
+      --cds-support-success: #24a148;
+      --cds-support-warning: #f1c21b;
+      --cds-support-info: #0043ce;
+      --cds-icon-primary: #161616;
+      --cds-icon-inverse: #ffffff;
+      --cds-spacing-01: 2px;
+      --cds-spacing-02: 4px;
+      --cds-spacing-03: 8px;
+      --cds-spacing-04: 12px;
+      --cds-spacing-05: 16px;
+      --cds-spacing-06: 24px;
+      --cds-spacing-07: 32px;
+      --cds-spacing-08: 40px;
+      --cds-spacing-09: 48px;
+      --cds-spacing-10: 64px;
+      --cds-spacing-11: 80px;
+      --cds-spacing-12: 96px;
+      --font-sans: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+    }
+
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--cds-background);
+      color: var(--cds-text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: var(--cds-link-primary); text-decoration: none; }
+    a:hover { color: var(--cds-link-hover); text-decoration: underline; }
+    a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--cds-focus);
+      outline-offset: 2px;
+    }
+    ul { list-style: none; }
+
+    /* ── Skip link ── */
+    .skip-link {
+      position: absolute; top: -999px; left: 0;
+      background: var(--cds-brand-01); color: #fff;
+      padding: 8px 16px; z-index: 9999; font-size: 0.875rem;
+    }
+    .skip-link:focus { top: 0; }
+
+    /* ── IBM Plex Sans via Google Fonts fallback ── */
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+    /* ── Global layout helpers ── */
+    .container {
+      width: 100%; max-width: 1312px;
+      margin: 0 auto;
+      padding: 0 var(--cds-spacing-05);
+    }
+    @media (min-width: 672px)  { .container { padding: 0 var(--cds-spacing-07); } }
+    @media (min-width: 1056px) { .container { padding: 0 var(--cds-spacing-08); } }
+
+    /* ── Top navigation ── */
+    .nav {
+      position: sticky; top: 0; z-index: 1000;
+      background: var(--cds-brand-02);
+      border-bottom: 1px solid #000;
+      height: 48px;
+      display: flex; align-items: center;
+    }
+    .nav__inner {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; max-width: 1312px; margin: 0 auto;
+      padding: 0 var(--cds-spacing-05);
+    }
+    .nav__logo {
+      display: flex; align-items: center; gap: var(--cds-spacing-04);
+      color: #fff; font-size: 0.875rem; font-weight: 400; letter-spacing: 0.5px;
+      text-decoration: none;
+    }
+    .nav__logo svg { flex-shrink: 0; }
+    .nav__logo-divider {
+      width: 1px; height: 16px; background: rgba(255,255,255,0.3);
+    }
+    .nav__product-name { color: rgba(255,255,255,0.87); }
+    .nav__links {
+      display: none; gap: var(--cds-spacing-01); align-items: center;
+    }
+    @media (min-width: 672px) { .nav__links { display: flex; } }
+    .nav__link {
+      color: rgba(255,255,255,0.87); font-size: 0.875rem;
+      padding: 0 var(--cds-spacing-04); height: 48px;
+      display: flex; align-items: center;
+      transition: background 0.1s ease;
+      text-decoration: none;
+    }
+    .nav__link:hover { background: rgba(255,255,255,0.1); color: #fff; text-decoration: none; }
+    .nav__badge {
+      background: var(--cds-brand-01);
+      color: #fff; font-size: 0.6875rem; font-weight: 600;
+      padding: 1px 6px; border-radius: 8px; margin-left: 6px;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      background: var(--cds-brand-02);
+      color: var(--cds-text-inverse);
+      padding: var(--cds-spacing-11) 0 var(--cds-spacing-10);
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px,
+        transparent 1px, transparent 80px
+      ),
+      repeating-linear-gradient(
+        0deg,
+        rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px,
+        transparent 1px, transparent 80px
+      );
+      pointer-events: none;
+    }
+    .hero__grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--cds-spacing-09);
+      position: relative; z-index: 1;
+    }
+    @media (min-width: 1056px) {
+      .hero__grid { grid-template-columns: 1fr 420px; align-items: center; }
+    }
+    .hero__eyebrow {
+      font-size: 0.75rem; font-weight: 400; letter-spacing: 1.5px;
+      text-transform: uppercase; color: rgba(255,255,255,0.6);
+      margin-bottom: var(--cds-spacing-04);
+    }
+    .hero__title {
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      font-weight: 300; line-height: 1.2; letter-spacing: -0.5px;
+      margin-bottom: var(--cds-spacing-06);
+    }
+    .hero__title strong { font-weight: 600; color: #78a9ff; }
+    .hero__subtitle {
+      font-size: 1rem; font-weight: 400; line-height: 1.6;
+      color: rgba(255,255,255,0.78); max-width: 640px;
+      margin-bottom: var(--cds-spacing-07);
+    }
+    .hero__actions { display: flex; gap: var(--cds-spacing-04); flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-sans); font-size: 0.875rem; font-weight: 400;
+      padding: 0 var(--cds-spacing-06); height: 48px;
+      border: none; cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:hover { text-decoration: none; }
+    .btn--primary {
+      background: var(--cds-brand-01); color: #fff;
+    }
+    .btn--primary:hover { background: #0043ce; color: #fff; }
+    .btn--secondary {
+      background: transparent; color: #fff;
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+    .btn--secondary:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .btn--ghost {
+      background: transparent; color: var(--cds-brand-01);
+      padding: 0 var(--cds-spacing-04);
+    }
+    .btn--ghost:hover { background: var(--cds-layer-01); }
+
+    /* Hero card */
+    .hero__card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: var(--cds-spacing-06);
+      backdrop-filter: blur(4px);
+    }
+    .hero__card-label {
+      font-size: 0.6875rem; font-weight: 500; letter-spacing: 1px;
+      text-transform: uppercase; color: #78a9ff;
+      margin-bottom: var(--cds-spacing-04);
+    }
+    .hero__tech-stack {
+      display: flex; flex-direction: column; gap: var(--cds-spacing-03);
+    }
+    .tech-item {
+      display: flex; align-items: center; gap: var(--cds-spacing-04);
+      padding: var(--cds-spacing-03) var(--cds-spacing-04);
+      background: rgba(255,255,255,0.06);
+      border-left: 2px solid #78a9ff;
+      font-size: 0.875rem; color: rgba(255,255,255,0.87);
+      opacity: 0; transform: translateX(20px);
+      transition: opacity 0.4s ease, transform 0.4s ease, background 0.2s;
+      cursor: default;
+    }
+    .tech-item.visible { opacity: 1; transform: translateX(0); }
+    .tech-item:hover { background: rgba(255,255,255,0.1); }
+    .tech-item__dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #78a9ff; flex-shrink: 0;
+    }
+
+    /* ── Section shared styles ── */
+    .section { padding: var(--cds-spacing-10) 0; }
+    .section--alt { background: var(--cds-layer-01); }
+    .section__label {
+      font-size: 0.75rem; font-weight: 500; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--cds-text-secondary);
+      margin-bottom: var(--cds-spacing-04);
+    }
+    .section__title {
+      font-size: clamp(1.5rem, 3vw, 2.25rem);
+      font-weight: 300; line-height: 1.25; letter-spacing: -0.3px;
+      margin-bottom: var(--cds-spacing-05);
+    }
+    .section__title strong { font-weight: 600; }
+    .section__desc {
+      font-size: 1rem; color: var(--cds-text-secondary);
+      max-width: 600px; line-height: 1.6;
+      margin-bottom: var(--cds-spacing-07);
+    }
+
+    /* ── Value cards ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1px;
+      background: var(--cds-border-subtle);
+      border: 1px solid var(--cds-border-subtle);
+    }
+    @media (min-width: 672px)  { .cards-grid { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 1056px) { .cards-grid { grid-template-columns: 1fr 1fr 1fr; } }
+
+    .value-card {
+      background: var(--cds-background);
+      padding: var(--cds-spacing-07) var(--cds-spacing-06);
+      border-bottom: 3px solid transparent;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+      opacity: 0; transform: translateY(24px);
+      cursor: default;
+    }
+    .value-card.visible { opacity: 1; transform: translateY(0); }
+    .value-card:hover {
+      background: var(--cds-layer-01);
+      border-bottom-color: var(--cds-brand-01);
+    }
+    .value-card__icon {
+      width: 32px; height: 32px;
+      background: var(--cds-brand-01);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: var(--cds-spacing-05);
+    }
+    .value-card__icon svg { fill: #fff; }
+    .value-card__title {
+      font-size: 1rem; font-weight: 600;
+      margin-bottom: var(--cds-spacing-03);
+    }
+    .value-card__items {
+      display: flex; flex-direction: column; gap: var(--cds-spacing-02);
+    }
+    .value-card__item {
+      font-size: 0.875rem; color: var(--cds-text-secondary);
+      padding-left: var(--cds-spacing-04);
+      border-left: 2px solid var(--cds-border-subtle);
+      line-height: 1.5;
+    }
+
+    /* ── Tab Component ── */
+    .tabs-wrapper { margin-top: var(--cds-spacing-06); }
+    .tabs__list {
+      display: flex; border-bottom: 1px solid var(--cds-border-subtle);
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tabs__list::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex-shrink: 0;
+      background: none; border: none; cursor: pointer;
+      font-family: var(--font-sans); font-size: 0.875rem; font-weight: 400;
+      color: var(--cds-text-secondary);
+      padding: 0 var(--cds-spacing-05); height: 48px;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px; position: relative;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--cds-text-primary); background: var(--cds-layer-01); }
+    .tab-btn[aria-selected="true"] {
+      color: var(--cds-text-primary); font-weight: 500;
+      border-bottom-color: var(--cds-brand-01);
+    }
+    .tab-btn .step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--cds-layer-02); font-size: 0.6875rem; font-weight: 600;
+      margin-right: 8px; transition: background 0.15s;
+    }
+    .tab-btn[aria-selected="true"] .step-num {
+      background: var(--cds-brand-01); color: #fff;
+    }
+    .tab-panel {
+      display: none;
+      padding: var(--cds-spacing-07) 0;
+      animation: fadeSlideIn 0.3s ease;
+    }
+    .tab-panel.active { display: block; }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .tab-panel__grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--cds-spacing-07);
+    }
+    @media (min-width: 1056px) {
+      .tab-panel__grid { grid-template-columns: 1fr 1fr; align-items: start; }
+    }
+    .tab-panel__heading {
+      font-size: 1.25rem; font-weight: 600;
+      margin-bottom: var(--cds-spacing-04);
+    }
+    .tab-panel__body {
+      font-size: 0.9375rem; color: var(--cds-text-secondary);
+      line-height: 1.65; margin-bottom: var(--cds-spacing-05);
+    }
+    .insight-list {
+      display: flex; flex-direction: column; gap: var(--cds-spacing-03);
+    }
+    .insight-item {
+      display: flex; gap: var(--cds-spacing-04);
+      padding: var(--cds-spacing-04) var(--cds-spacing-05);
+      background: var(--cds-layer-01);
+      border-left: 3px solid var(--cds-brand-01);
+      font-size: 0.875rem; color: var(--cds-text-primary);
+      transition: background 0.2s, transform 0.2s;
+    }
+    .insight-item:hover { background: var(--cds-layer-02); transform: translateX(4px); }
+    .insight-item__icon { flex-shrink: 0; color: var(--cds-brand-01); font-weight: 700; }
+
+    /* Journey visual panel */
+    .journey-visual {
+      background: var(--cds-brand-02);
+      padding: var(--cds-spacing-06);
+      color: #fff;
+      position: relative; overflow: hidden;
+    }
+    .journey-visual::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        45deg, rgba(255,255,255,0.02) 0, rgba(255,255,255,0.02) 1px,
+        transparent 1px, transparent 20px
+      );
+    }
+    .journey-visual__label {
+      font-size: 0.6875rem; font-weight: 500; letter-spacing: 1px;
+      text-transform: uppercase; color: #78a9ff;
+      margin-bottom: var(--cds-spacing-04); position: relative;
+    }
+    .journey-visual__quote {
+      font-size: 1rem; font-style: italic; line-height: 1.6;
+      color: rgba(255,255,255,0.78);
+      border-left: 3px solid #78a9ff;
+      padding-left: var(--cds-spacing-05);
+      position: relative;
+    }
+    .journey-steps {
+      display: flex; flex-direction: column; gap: var(--cds-spacing-03);
+      margin-top: var(--cds-spacing-05); position: relative;
+    }
+    .journey-step {
+      display: flex; align-items: center; gap: var(--cds-spacing-04);
+      padding: var(--cds-spacing-03) var(--cds-spacing-04);
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.8125rem; color: rgba(255,255,255,0.8);
+      position: relative; transition: background 0.2s;
+    }
+    .journey-step.current {
+      background: rgba(15,98,254,0.3);
+      border-color: #78a9ff;
+      color: #fff;
+    }
+    .journey-step__num {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.6875rem; font-weight: 600; flex-shrink: 0;
+    }
+    .journey-step.current .journey-step__num {
+      background: var(--cds-brand-01);
+    }
+
+    /* ── Architecture section ── */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--cds-spacing-06);
+    }
+    @media (min-width: 672px)  { .arch-grid { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 1056px) { .arch-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .arch-card {
+      border: 1px solid var(--cds-border-subtle);
+      padding: var(--cds-spacing-06);
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+      opacity: 0; transform: translateY(24px);
+      cursor: default;
+    }
+    .arch-card.visible { opacity: 1; transform: translateY(0); }
+    .arch-card:hover {
+      border-color: var(--cds-brand-01);
+      box-shadow: 0 4px 16px rgba(15,98,254,0.12);
+      transform: translateY(-4px) !important;
+    }
+    .arch-card__number {
+      font-family: var(--font-mono);
+      font-size: 2rem; font-weight: 500;
+      color: var(--cds-layer-02); line-height: 1;
+      margin-bottom: var(--cds-spacing-04);
+    }
+    .arch-card__title {
+      font-size: 0.9375rem; font-weight: 600;
+      margin-bottom: var(--cds-spacing-03);
+      color: var(--cds-text-primary);
+    }
+    .arch-card__desc {
+      font-size: 0.875rem; color: var(--cds-text-secondary);
+      line-height: 1.6;
+    }
+    .arch-card__tags {
+      display: flex; flex-wrap: wrap; gap: var(--cds-spacing-02);
+      margin-top: var(--cds-spacing-04);
+    }
+    .tag {
+      font-size: 0.6875rem; font-weight: 500;
+      padding: 2px 8px;
+      background: var(--cds-layer-01);
+      border: 1px solid var(--cds-border-subtle);
+      color: var(--cds-text-secondary);
+    }
+    .tag--blue {
+      background: #edf4ff; border-color: #78a9ff; color: var(--cds-brand-01);
+    }
+
+    /* ── Data schema accordion ── */
+    .accordion { border-top: 1px solid var(--cds-border-subtle); }
+    .accordion__item { border-bottom: 1px solid var(--cds-border-subtle); }
+    .accordion__trigger {
+      width: 100%; background: none; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--cds-spacing-04) 0;
+      font-family: var(--font-sans); font-size: 0.9375rem; font-weight: 500;
+      color: var(--cds-text-primary); text-align: left;
+      transition: color 0.15s;
+    }
+    .accordion__trigger:hover { color: var(--cds-brand-01); }
+    .accordion__icon {
+      width: 20px; height: 20px; fill: currentColor; flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+    .accordion__trigger[aria-expanded="true"] .accordion__icon {
+      transform: rotate(180deg);
+    }
+    .accordion__panel {
+      display: none; padding-bottom: var(--cds-spacing-05);
+      font-size: 0.875rem; color: var(--cds-text-secondary); line-height: 1.65;
+    }
+    .accordion__panel.open { display: block; }
+    .schema-table {
+      width: 100%; border-collapse: collapse; margin-top: var(--cds-spacing-04);
+      font-size: 0.8125rem;
+    }
+    .schema-table th {
+      text-align: left; font-weight: 600; font-size: 0.75rem;
+      text-transform: uppercase; letter-spacing: 0.5px;
+      padding: var(--cds-spacing-03) var(--cds-spacing-04);
+      background: var(--cds-layer-01);
+      border-bottom: 2px solid var(--cds-border-subtle);
+      color: var(--cds-text-secondary);
+    }
+    .schema-table td {
+      padding: var(--cds-spacing-03) var(--cds-spacing-04);
+      border-bottom: 1px solid var(--cds-border-subtle);
+      vertical-align: top;
+    }
+    .schema-table tr:hover td { background: var(--cds-layer-01); }
+    .code { font-family: var(--font-mono); font-size: 0.8125rem; color: #8250df; }
+
+    /* ── Persona section ── */
+    .persona-card {
+      display: flex; flex-direction: column;
+      gap: var(--cds-spacing-05);
+      padding: var(--cds-spacing-07);
+      background: var(--cds-brand-02); color: #fff;
+      position: relative; overflow: hidden;
+    }
+    @media (min-width: 672px) {
+      .persona-card { flex-direction: row; align-items: flex-start; }
+    }
+    .persona-card::after {
+      content: '';
+      position: absolute; right: -60px; top: -60px;
+      width: 240px; height: 240px; border-radius: 50%;
+      border: 40px solid rgba(255,255,255,0.04);
+      pointer-events: none;
+    }
+    .persona__avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.75rem; font-weight: 700; flex-shrink: 0;
+      border: 2px solid #78a9ff;
+      color: #78a9ff;
+    }
+    .persona__name { font-size: 1.25rem; font-weight: 600; margin-bottom: 4px; }
+    .persona__role { font-size: 0.875rem; color: #78a9ff; margin-bottom: var(--cds-spacing-04); }
+    .persona__quote {
+      font-size: 0.9375rem; font-style: italic; line-height: 1.65;
+      color: rgba(255,255,255,0.78);
+      border-left: 3px solid #78a9ff;
+      padding-left: var(--cds-spacing-05);
+    }
+
+    /* ── Stats bar ── */
+    .stats-bar {
+      background: var(--cds-brand-01);
+      padding: var(--cds-spacing-07) 0;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--cds-spacing-06);
+    }
+    @media (min-width: 1056px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat {
+      text-align: center; color: #fff;
+      opacity: 0; transform: translateY(16px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .stat.visible { opacity: 1; transform: translateY(0); }
+    .stat__num {
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-weight: 300; line-height: 1; display: block;
+      margin-bottom: var(--cds-spacing-02);
+    }
+    .stat__label {
+      font-size: 0.8125rem; color: rgba(255,255,255,0.78); line-height: 1.4;
+    }
+
+    /* ── CTA / Footer ── */
+    .cta-section {
+      padding: var(--cds-spacing-11) 0;
+      background: var(--cds-layer-01);
+      text-align: center;
+    }
+    .cta-section .section__title { margin-bottom: var(--cds-spacing-04); }
+    .cta-section .section__desc { margin: 0 auto var(--cds-spacing-07); }
+
+    .footer {
+      background: var(--cds-brand-02);
+      color: rgba(255,255,255,0.6);
+      padding: var(--cds-spacing-08) 0 var(--cds-spacing-06);
+    }
+    .footer__grid {
+      display: grid; grid-template-columns: 1fr;
+      gap: var(--cds-spacing-07);
+      margin-bottom: var(--cds-spacing-07);
+    }
+    @media (min-width: 672px) { .footer__grid { grid-template-columns: 2fr 1fr 1fr; } }
+    .footer__brand-name { font-size: 0.9375rem; color: #fff; font-weight: 500; margin-bottom: 8px; }
+    .footer__brand-desc { font-size: 0.8125rem; line-height: 1.6; }
+    .footer__col-title { font-size: 0.75rem; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: var(--cds-spacing-04); }
+    .footer__links { display: flex; flex-direction: column; gap: var(--cds-spacing-03); }
+    .footer__link { font-size: 0.875rem; color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.15s; }
+    .footer__link:hover { color: #fff; text-decoration: underline; }
+    .footer__divider { border: none; border-top: 1px solid rgba(255,255,255,0.1); margin-bottom: var(--cds-spacing-05); }
+    .footer__bottom {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: var(--cds-spacing-04);
+      font-size: 0.8125rem;
+    }
+    .footer__confidential {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      font-size: 0.75rem; font-weight: 500;
+      letter-spacing: 0.5px; color: rgba(255,255,255,0.6);
+    }
+
+    /* ── Scroll-reveal base ── */
+    .reveal {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── Responsive utility ── */
+    @media (max-width: 671px) {
+      .hero { padding: var(--cds-spacing-09) 0 var(--cds-spacing-08); }
+      .section { padding: var(--cds-spacing-08) 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Skip to main content -->
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<!-- ── Navigation ── -->
+<nav class="nav" aria-label="Main navigation">
+  <div class="nav__inner">
+    <a class="nav__logo" href="#" aria-label="IBM home">
+      <!-- IBM logo SVG -->
+      <svg width="40" height="16" viewBox="0 0 40 16" fill="none" aria-hidden="true">
+        <rect x="0"  y="0"  width="6"  height="3" fill="#ffffff"/>
+        <rect x="0"  y="4"  width="6"  height="1.5" fill="#ffffff"/>
+        <rect x="0"  y="6.5" width="6" height="1.5" fill="#ffffff"/>
+        <rect x="0"  y="9"  width="6"  height="1.5" fill="#ffffff"/>
+        <rect x="0"  y="12" width="6"  height="1.5" fill="#ffffff"/>
+        <rect x="0"  y="14.5" width="6" height="1.5" fill="#ffffff"/>
+
+        <rect x="8"  y="0"  width="6"  height="3" fill="#ffffff"/>
+        <rect x="15" y="0"  width="3"  height="3" fill="#ffffff"/>
+        <rect x="8"  y="6.5" width="9" height="1.5" fill="#ffffff"/>
+        <rect x="8"  y="9"  width="9"  height="1.5" fill="#ffffff"/>
+        <rect x="8"  y="12" width="6"  height="1.5" fill="#ffffff"/>
+        <rect x="15" y="12" width="2"  height="1.5" fill="#ffffff"/>
+        <rect x="8"  y="14.5" width="9" height="1.5" fill="#ffffff"/>
+
+        <rect x="20" y="0"  width="3"  height="16" fill="#ffffff"/>
+        <rect x="30" y="0"  width="3"  height="16" fill="#ffffff"/>
+        <rect x="24" y="0"  width="5"  height="3"  fill="#ffffff"/>
+        <rect x="24" y="6.5" width="5" height="3"  fill="#ffffff"/>
+        <rect x="24" y="13" width="5"  height="3"  fill="#ffffff"/>
+
+        <rect x="34" y="0"  width="6"  height="3" fill="#ffffff"/>
+        <rect x="34" y="4"  width="6"  height="1.5" fill="#ffffff"/>
+        <rect x="34" y="6.5" width="6" height="1.5" fill="#ffffff"/>
+        <rect x="34" y="9"  width="6"  height="1.5" fill="#ffffff"/>
+        <rect x="34" y="12" width="6"  height="1.5" fill="#ffffff"/>
+        <rect x="34" y="14.5" width="6" height="1.5" fill="#ffffff"/>
+      </svg>
+      <span class="nav__logo-divider" aria-hidden="true"></span>
+      <span class="nav__product-name">Client Engineering</span>
+    </a>
+    <ul class="nav__links" role="list">
+      <li><a class="nav__link" href="#overview">Overview</a></li>
+      <li><a class="nav__link" href="#value">Business Value</a></li>
+      <li><a class="nav__link" href="#journey">User Journey</a></li>
+      <li><a class="nav__link" href="#architecture">Architecture</a></li>
+      <li>
+        <a class="nav__link" href="#demo">
+          Demo <span class="nav__badge">Live</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ── Main Content ── -->
+<main id="main-content">
+
+  <!-- ── Hero ── -->
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="container">
+      <div class="hero__grid">
+        <div>
+          <p class="hero__eyebrow">IBM Client Engineering · Financial Services · 2025</p>
+          <h1 class="hero__title" id="hero-heading">
+            Agentic AI<br>in <strong>Wealth Management</strong>
+          </h1>
+          <p class="hero__subtitle">
+            Leveraging Agentic AI, we built a user-friendly chat interface that drives productivity for financial advisors — helping them better prioritize, research, and prepare for client meetings without requiring SQL expertise.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#journey" aria-label="Explore the demo workflow">
+              Explore Demo Flow
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8.22 2.22a.75.75 0 0 1 1.06 0l5.25 5.25a.75.75 0 0 1 0 1.06l-5.25 5.25a.75.75 0 0 1-1.06-1.06l3.97-3.97H1.75a.75.75 0 0 1 0-1.5h10.44L8.22 3.28a.75.75 0 0 1 0-1.06z"/></svg>
+            </a>
+            <a class="btn btn--secondary" href="#architecture">View Architecture</a>
+          </div>
+        </div>
+
+        <div class="hero__card" role="complementary" aria-label="Technology stack">
+          <p class="hero__card-label">Powered by watsonx</p>
+          <div class="hero__tech-stack" role="list">
+            <div class="tech-item" role="listitem" style="transition-delay:0.1s">
+              <span class="tech-item__dot" aria-hidden="true"></span>
+              watsonx.ai — Granite &amp; Llama-3 LLMs
+            </div>
+            <div class="tech-item" role="listitem" style="transition-delay:0.2s">
+              <span class="tech-item__dot" aria-hidden="true"></span>
+              watsonx Assistant — Chat UI
+            </div>
+            <div class="tech-item" role="listitem" style="transition-delay:0.3s">
+              <span class="tech-item__dot" aria-hidden="true"></span>
+              watsonx.governance — AI Monitoring
+            </div>
+            <div class="tech-item" role="listitem" style="transition-delay:0.4s">
+              <span class="tech-item__dot" aria-hidden="true"></span>
+              watsonx.data — Data Lakehouse
+            </div>
+            <div class="tech-item" role="listitem" style="transition-delay:0.5s">
+              <span class="tech-item__dot" aria-hidden="true"></span>
+              Text2SQL + RAG + Geo API
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Solution Overview ── -->
+  <section id="overview" class="section section--alt" aria-labelledby="overview-heading">
+    <div class="container">
+      <p class="section__label">Solution Overview</p>
+      <h2 class="section__title" id="overview-heading">
+        Augmenting Wealth Management<br>with <strong>watsonx</strong>
+      </h2>
+      <p class="section__desc reveal">
+        This solution takes in natural language queries and does not require the user to be an expert in SQL. Advisors can easily ask various client- and market-related questions and make informed decisions with easy access to necessary data from internal and external sources. AI models are monitored to mitigate risk and provide comprehensive governance.
+      </p>
+      <div class="persona-card reveal">
+        <div class="persona__avatar" aria-hidden="true">FD</div>
+        <div>
+          <p class="persona__name">Fred Dodd</p>
+          <p class="persona__role">Financial Wealth Advisor</p>
+          <blockquote class="persona__quote">
+            "I'm challenged on time to review the list of clients, documents, and research. I need to manage my time effectively to research and plan for client meetings."
+          </blockquote>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Stats Bar ── -->
+  <section class="stats-bar" aria-label="Key solution capabilities">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat" aria-label="4 Watson products integrated">
+          <span class="stat__num" aria-hidden="true">4</span>
+          <span class="stat__label">watsonx Products Integrated</span>
+        </div>
+        <div class="stat" aria-label="Natural language queries, no SQL required">
+          <span class="stat__num" aria-hidden="true">0</span>
+          <span class="stat__label">SQL Knowledge Required</span>
+        </div>
+        <div class="stat" aria-label="3 agent tools deployed">
+          <span class="stat__num" aria-hidden="true">3</span>
+          <span class="stat__label">Agentic Tools Deployed</span>
+        </div>
+        <div class="stat" aria-label="Real-time AI governance">
+          <span class="stat__num" aria-hidden="true">360°</span>
+          <span class="stat__label">AI Governance &amp; Monitoring</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Business Value ── -->
+  <section id="value" class="section" aria-labelledby="value-heading">
+    <div class="container">
+      <p class="section__label">Business Value</p>
+      <h2 class="section__title" id="value-heading">
+        Agentic AI <strong>Transforms</strong> the Advisor's Role
+      </h2>
+      <p class="section__desc reveal">
+        Agentic AI makes the advisor's role more streamlined and specialized by enabling three core capabilities.
+      </p>
+      <div class="cards-grid" role="list">
+        <article class="value-card" role="listitem" tabindex="0" aria-labelledby="vc1-title">
+          <div class="value-card__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 1a9 9 0 1 0 0 18A9 9 0 0 0 10 1zm.75 4.75v4.5l3.5 2-1 1.75L9.25 12V5.75h1.5z"/></svg>
+          </div>
+          <h3 class="value-card__title" id="vc1-title">Optimize Planning Effort</h3>
+          <ul class="value-card__items" aria-label="Optimize Planning Effort details">
+            <li class="value-card__item">Data understanding enabled with semantic search</li>
+            <li class="value-card__item">Better identify emerging trends and opportunities</li>
+            <li class="value-card__item">Analyze and retrieve faster insights</li>
+          </ul>
+        </article>
+
+        <article class="value-card" role="listitem" tabindex="0" aria-labelledby="vc2-title">
+          <div class="value-card__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 10c-4 0-7 2-7 3v1h14v-1c0-1-3-3-7-3z"/></svg>
+          </div>
+          <h3 class="value-card__title" id="vc2-title">Personalize Client Strategy</h3>
+          <ul class="value-card__items" aria-label="Personalize Client Strategy details">
+            <li class="value-card__item">Create highly customized investment strategies</li>
+            <li class="value-card__item">Adjust portfolios to align with evolving financial landscapes</li>
+            <li class="value-card__item">Drive deeper client relationships</li>
+          </ul>
+        </article>
+
+        <article class="value-card" role="listitem" tabindex="0" aria-labelledby="vc3-title">
+          <div class="value-card__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 1 L19 6 L19 14 L10 19 L1 14 L1 6 Z" stroke="#fff" stroke-width="1.5" fill="none"/><path d="M10 7v6M7 10h6" stroke="#fff" stroke-width="1.5"/></svg>
+          </div>
+          <h3 class="value-card__title" id="vc3-title">Mitigate Risk</h3>
+          <ul class="value-card__items" aria-label="Mitigate Risk details">
+            <li class="value-card__item">Act as oversight for high-value and complex portfolios</li>
+            <li class="value-card__item">Proactively monitor compliance</li>
+            <li class="value-card__item">Properly control data access with role-based security</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── User Journey Tabs ── -->
+  <section id="journey" class="section section--alt" aria-labelledby="journey-heading">
+    <div class="container">
+      <p class="section__label">User Journey</p>
+      <h2 class="section__title" id="journey-heading">
+        Fred's Workflow: <strong>Step by Step</strong>
+      </h2>
+      <p class="section__desc reveal">
+        Follow Fred Dodd's day as he leverages Agentic AI to streamline workflows in a personalized, data-driven, and timely manner.
+      </p>
+
+      <div class="tabs-wrapper reveal">
+        <div class="tabs__list" role="tablist" aria-label="User journey steps">
+          <button class="tab-btn" role="tab" aria-selected="true"  aria-controls="tab-login"    id="tab-btn-login">
+            <span class="step-num" aria-hidden="true">1</span>Log In
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-prioritize" id="tab-btn-prioritize">
+            <span class="step-num" aria-hidden="true">2</span>Prioritize
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-geo"       id="tab-btn-geo">
+            <span class="step-num" aria-hidden="true">3</span>Geographic Focus
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-research"  id="tab-btn-research">
+            <span class="step-num" aria-hidden="true">4</span>Research
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-schedule"  id="tab-btn-schedule">
+            <span class="step-num" aria-hidden="true">5</span>Schedule
+          </button>
+        </div>
+
+        <!-- Tab 1: Log In -->
+        <div class="tab-panel active" role="tabpanel" id="tab-login" aria-labelledby="tab-btn-login">
+          <div class="tab-panel__grid">
+            <div>
+              <h3 class="tab-panel__heading">Seamless + Secure Log In</h3>
+              <p class="tab-panel__body">
+                Starting off his day, Fred logs in with single sign-on, which provides an easy and secure log-in experience. Fred is met with a comprehensive view of market performance, pending tasks, and headlines.
+              </p>
+              <p class="tab-panel__body">
+                This is a lot of information — so Fred asks the Assistant to summarize today's headlines. By leveraging the Assistant, he immediately knows what's happening in the market.
+              </p>
+              <div class="insight-list" aria-label="Key actions">
+                <div class="insight-item">
+                  <span class="insight-item__icon" aria-hidden="true">→</span>
+                  Single sign-on for frictionless authentication
+                </div>
+                <div class="insight-item">
+                  <span class="insight-item__icon" aria-hidden="true">→</span>
+                  Instant market performance dashboard
+                </div>
+                <div class="insight-item">
+                  <span class="insight-item__icon" aria-hidden="true">→</span>
+                  AI-summarized news headlines on demand
+                </div>
+              </div>
+            </div>
+            <div class="journey-visual" aria-hidden="true">
+              <p class="journey-visual__label">Current Step</p>
+              <blockquote class="journey-visual__quote">"What's happening in the market today?"</blockquote>
+              <div class="journey-steps">
+                <div class="journey-step current"><span class="journey-step__num">1</span> Log In &amp; Dashboard</div>
+                <div class="journey-step"><span class="journey-step__num">2</span> Prioritize Clients</div>
+                <div class="journey-step"><span class="journey-step__num">3</span> Geographic Focus</div>
+                <div class="journey-step"><span class="journey-step__num">4</span> Research Insights</div>
+                <div class="journey-step"><span class="journey-step__num">5</span> Schedule Meeting</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Prioritize -->
+        <div class="tab-panel" role="tabpanel" id="tab-prioritize" aria-labelledby="tab-btn-prioritize">
+          <div class="tab-panel__grid">
+            <div>
+              <h3 class="tab-panel__heading">Quick Identification of High Asset Holding Clients</h3>
+              <p class="tab-panel__body">
+                Fred catches how IBM had strong Q4 earnings in the summarized news headlines. Seeing the notable earnings, Fred wants to know his top 5 clients working for IBM ranked by holdings — so he simply asks the Assistant.
+              </p>
+              <p class="tab-panel__body">
+                Because the Assistant performs all the necessary SQL queries automatically, Fred can conveniently receive this data without navigating multiple systems. The Assistant validates the output and suggests pulling up the top client's profile.
+              </p>
+              <div class="insight-list" aria-label="Key capabilities">
+                <div class="insight-item">
+                  <span class="insight-item__icon" aria-hidden="true">→</span>
+                  Natural language query: <em>"Who are my top 5 clients employed by IBM ranked by holdings?"</em>
+                </div>
+                <div class="insight-item">
+                  <span class="insight-item__icon" aria-hidden="true">→</span>
+                  Text2SQL generates and executes queries automatically
+                </div>
+                <div class="insight-item">
+                  <span class="insight-item__icon" aria-hidden="true">→</span>
+                  AI validates output before presenting results
+                </div>
+              </div>
+            </div>
+            <div class="journey-visual" aria-hidden="true">
+              <p class="journey-visual__label">Current Step</p>
+              <blockquote class="journey-visual__quote">"Who are my top 5 clients employed by IBM ranked by holdings?"</blockquote>
+              <div class="journey-steps">
+                <div class="journey-step"><span class="journey-step__num">1</span> Log In &amp; Dashboard</div>
+                <div class="journey-step current"><span class="journey-step__num">2</span> Prioritize Clients</div>
+                <div class="journey-step"><span class="journey-step__num">3</span> Geographic Focus</div>
+                <div class="journey-step"><span class="journey-step__num">4</span> Research Insights</div>
+                <div class="journey-step"><span class="journey-step__num">5</span> Schedule Meeting</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Geographic Focus -->
+        <div class="tab-panel" role="tabpanel" id="tab-geo" aria-labelledby="tab-btn-geo">
+          <div class="tab-panel__grid">
+            <div>
+              <h3 class="tab-panel__heading">Geographic Location Focus</h3>
+              <p class="tab-panel__body">
+                Fred pulls up the client profile. The Assistant then suggests looking at which clients are within a 5-mile radius — allowing Fred to optimize his trip and make the most of his time.
+              </p>
+              <p class="tab-panel__body">
+                Fred receives a visual representation of nearby clients. By interacting with the map, he can dig deeper and view the profile of the nearest client to plan his route.
+              </p>
+              <div class="insight-list" aria-label="Key capabilities">
+                <div class="insight-item">
+                  <span class="insight-item__icon" aria-hidden="true">→</span>
+                  Natural language query: <em>"Find other clients in a 5-mile radius."</em>
+                </div>
+                <div class="insight-item">
+                  <span class="insight-item__icon" aria-hidden="true">→</span>
+                  PyZipcodes Geo API integration for proximity mapping
+                </div>
+                <div class="insight-item">
+                  <span class="insight-item__icon" aria-hidden="true">→</span>
+                  Interactive map with drill-down client profiles
+                </div>
+              </div>
+            </div>
+            <div class="journey-visual" aria-hidden="true">
+              <p class="journey-visual__label">Current Step</p>
+              <blockquote class="journey-visual__quote">"Find other clients in a 5-mile radius."</blockquote>
+              <div class="journey-steps">
+                <div class="journey-step"><span class="journey-step__num">1</span> Log In &amp; Dashboard</div>
+                <div class="journey-step"><span class="journey-step__num">2</span> Prioritize Clients</div>
+                <div class="journey-step current"><span class="journey-step__num">3</span> Geographic Focus</div>
+                <div class="journey-step"><span class="journey-step__num">4</span> Research Insights</div>
+                <div class="journey-step"><span class="journey-step__num">5</span> Schedule Meeting</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Research -->
+        <div class="tab-panel" role="tabpanel" id="tab-research" aria-labelledby="tab-btn-research">
+          <div class="tab-panel__grid">
+            <div>
+              <h3 class="tab-panel__heading">Surface Industry + Market Insights</h3>
+              <p class="tab-panel__body">
+                Fred notices that the client's portfolio has a strong healthcare emphasis. Instead of sifting through all the research documents, Fred conveniently asks the Assistant medical-care inflation-related questions.
+              </p>
+              <p class="tab-panel__body">
+                He receives a concise summary about medical inflation research along with a clickable reference link — all powered by RAG (Retrieval-Augmented Generation) across vectorized research documents.
+              </p>
+              <div class="insight-list" aria-label="Key capabilities">
+                <div class="insight-item">
+                  <span class="insight-item__icon" aria-hidden="true">→</span>
+                  Natural language query: <em>"What is the trend for medical care inflation?"</em>
+                </div>
+                <div class="insight-item">
+                  <span class="insight-item__icon" aria-hidden="true">→</span>
+                  RAG-based search over equity, bond, and market reports
+                </div>
+                <div class="insight-item">
+                  <span class="insight-item__icon" aria-hidden="true">→</span>
+                  Automated metadata enrichment enables semantic search
+                </div>
+              </div>
+            </div>
+            <div class="journey-visual" aria-hidden="true">
+              <p class="journey-visual__label">Current Step</p>
+              <blockquote class="journey-visual__quote">"What is the trend for medical care inflation?"</blockquote>
+              <div class="journey-steps">
+                <div class="journey-step"><span class="journey-step__num">1</span> Log In &amp; Dashboard</div>
+                <div class="journey-step"><span class="journey-step__num">2</span> Prioritize Clients</div>
+                <div class="journey-step"><span class="journey-step__num">3</span> Geographic Focus</div>
+                <div class="journey-step current"><span class="journey-step__num">4</span> Research Insights</div>
+                <div class="journey-step"><span class="journey-step__num">5</span> Schedule Meeting</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 5: Schedule -->
+        <div class="tab-panel" role="tabpanel" id="tab-schedule" aria-labelledby="tab-btn-schedule">
+          <div class="tab-panel__grid">
+            <div>
+              <h3 class="tab-panel__heading">Smooth Scheduling</h3>
+              <p class="tab-panel__body">
+                After reading over the document and taking a closer look at the client's profile, Fred realizes a follow-up meeting will be best to reassess their strategy.
+              </p>
+              <p class="tab-panel__body">
+                He needs to ensure this meets the client's long-term goals. As a result, he can schedule accordingly with the Assistant — completing the full advisory workflow without leaving the chat interface.
+              </p>
+              <div class="insight-list" aria-label="Key capabilities">
+                <div class="insight-item">
+                  <span class="insight-item__icon" aria-hidden="true">→</span>
+                  Natural language query: <em>"Set up time for me to call the client about a follow-up."</em>
+                </div>
+                <div class="insight-item">
+                  <span class="insight-item__icon" aria-hidden="true">→</span>
+                  Third-party calendar integration (in progress)
+                </div>
+                <div class="insight-item">
+                  <span class="insight-item__icon" aria-hidden="true">→</span>
+                  End-to-end workflow completed within the chat UI
+                </div>
+              </div>
+            </div>
+            <div class="journey-visual" aria-hidden="true">
+              <p class="journey-visual__label">Current Step</p>
+              <blockquote class="journey-visual__quote">"Set up time for me to call the client about a follow-up."</blockquote>
+              <div class="journey-steps">
+                <div class="journey-step"><span class="journey-step__num">1</span> Log In &amp; Dashboard</div>
+                <div class="journey-step"><span class="journey-step__num">2</span> Prioritize Clients</div>
+                <div class="journey-step"><span class="journey-step__num">3</span> Geographic Focus</div>
+                <div class="journey-step"><span class="journey-step__num">4</span> Research Insights</div>
+                <div class="journey-step current"><span class="journey-step__num">5</span> Schedule Meeting</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /tabs-wrapper -->
+    </div>
+  </section>
+
+  <!-- ── Architecture ── -->
+  <section id="architecture" class="section" aria-labelledby="arch-heading">
+    <div class="container">
+      <p class="section__label">Solution Architecture</p>
+      <h2 class="section__title" id="arch-heading">
+        How the <strong>AI Agent</strong> Works
+      </h2>
+      <p class="section__desc reveal">
+        The architecture connects a Chat UI through IBM watsonx Assistant to an AI Agent that performs planning and reasoning, then dispatches to the right tool for each query.
+      </p>
+      <div class="arch-grid" role="list">
+
+        <article class="arch-card" role="listitem" tabindex="0" aria-labelledby="ac1-title">
+          <div class="arch-card__number" aria-hidden="true">01</div>
+          <h3 class="arch-card__title" id="ac1-title">Wealth Advisor Chat UI</h3>
+          <p class="arch-card__desc">Financial advisors interact through a natural language chat interface powered by IBM watsonx Assistant with custom JavaScript integration.</p>
+          <div class="arch-card__tags">
+            <span class="tag tag--blue">watsonx Assistant</span>
+            <span class="tag">Custom JS</span>
+          </div>
+        </article>
+
+        <article class="arch-card" role="listitem" tabindex="0" aria-labelledby="ac2-title">
+          <div class="arch-card__number" aria-hidden="true">02</div>
+          <h3 class="arch-card__title" id="ac2-title">AI Agent — Planning &amp; Reasoning</h3>
+          <p class="arch-card__desc">The agent endpoint receives queries, identifies the required tool, and orchestrates execution — returning validated, relevant data back to the advisor.</p>
+          <div class="arch-card__tags">
+            <span class="tag tag--blue">Granite LLM</span>
+            <span class="tag tag--blue">Llama-3</span>
+            <span class="tag">watsonx.ai</span>
+          </div>
+        </article>
+
+        <article class="arch-card" role="listitem" tabindex="0" aria-labelledby="ac3-title">
+          <div class="arch-card__number" aria-hidden="true">03</div>
+          <h3 class="arch-card__title" id="ac3-title">Text2SQL Tool</h3>
+          <p class="arch-card__desc">Dynamically generates SQL from natural language queries, then leverages Presto in watsonx.data to retrieve relevant structured data from client and holdings tables.</p>
+          <div class="arch-card__tags">
+            <span class="tag tag--blue">Text2SQL</span>
+            <span class="tag">Presto</span>
+            <span class="tag">watsonx.data</span>
+          </div>
+        </article>
+
+        <article class="arch-card" role="listitem" tabindex="0" aria-labelledby="ac4-title">
+          <div class="arch-card__number" aria-hidden="true">04</div>
+          <h3 class="arch-card__title" id="ac4-title">RAG — Research Retrieval</h3>
+          <p class="arch-card__desc">Retrieval-Augmented Generation searches vectorized research documents — equity reports, bond research, market summaries — enriched with automated metadata for semantic search.</p>
+          <div class="arch-card__tags">
+            <span class="tag tag--blue">RAG</span>
+            <span class="tag">Vector Store</span>
+            <span class="tag">Metadata Enrichment</span>
+          </div>
+        </article>
+
+        <article class="arch-card" role="listitem" tabindex="0" aria-labelledby="ac5-title">
+          <div class="arch-card__number" aria-hidden="true">05</div>
+          <h3 class="arch-card__title" id="ac5-title">Geo API — Proximity Search</h3>
+          <p class="arch-card__desc">PyZipcodes API identifies clients residing within a specified radius of a zip code, enabling geographic trip optimization for field advisors.</p>
+          <div class="arch-card__tags">
+            <span class="tag tag--blue">PyZipcodes</span>
+            <span class="tag">Geo API</span>
+          </div>
+        </article>
+
+        <article class="arch-card" role="listitem" tabindex="0" aria-labelledby="ac6-title">
+          <div class="arch-card__number" aria-hidden="true">06</div>
+          <h3 class="arch-card__title" id="ac6-title">AI Governance</h3>
+          <p class="arch-card__desc">watsonx.governance monitors all AI models for bias, drift, and compliance — providing comprehensive oversight for high-value financial advisory workflows.</p>
+          <div class="arch-card__tags">
+            <span class="tag tag--blue">watsonx.governance</span>
+            <span class="tag">Monitoring</span>
+            <span class="tag">Compliance</span>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Data Schema Accordion -->
+      <div style="margin-top: var(--cds-spacing-09);">
+        <h3 class="section__title" id="schema-heading" style="font-size:1.25rem; margin-bottom:var(--cds-spacing-05);">
+          <strong>Data Schema</strong> — watsonx.data Lakehouse
+        </h3>
+        <div class="accordion" role="list" aria-label="Data schema details">
+
+          <div class="accordion__item" role="listitem">
+            <button class="accordion__trigger" aria-expanded="false" aria-controls="acc-structured" id="acc-btn-structured">
+              Structured Data — Relational &amp; Object Store
+              <svg class="accordion__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.5 2 4.5l1-1 5 5 5-5 1 1z"/></svg>
+            </button>
+            <div class="accordion__panel" id="acc-structured" role="region" aria-labelledby="acc-btn-structured">
+              <table class="schema-table" aria-label="Structured data tables">
+                <thead>
+                  <tr><th>Table</th><th>Storage</th><th>Key Columns</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="code">client</span></td>
+                    <td>PostgreSQL</td>
+                    <td>ID, name, address, city, zip, risk profile</td>
+                  </tr>
+                  <tr>
+                    <td><span class="code">accounts</span></td>
+                    <td>Iceberg S3</td>
+                    <td>ID, client_id, holdings details</td>
+                  </tr>
+                  <tr>
+                    <td><span class="code">holdings</span></td>
+                    <td>Iceberg S3</td>
+                    <td>ID, amount, account_holder_id, asset_type</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="accordion__item" role="listitem">
+            <button class="accordion__trigger" aria-expanded="false" aria-controls="acc-unstructured" id="acc-btn-unstructured">
+              Unstructured Data — Vector Store
+              <svg class="accordion__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.5 2 4.5l1-1 5 5 5-5 1 1z"/></svg>
+            </button>
+            <div class="accordion__panel" id="acc-unstructured" role="region" aria-labelledby="acc-btn-unstructured">
+              <p style="margin-bottom:var(--cds-spacing-04);">Research documents are ingested, chunked, and vectorized with automated metadata enrichment to enable semantic search via RAG:</p>
+              <table class="schema-table" aria-label="Unstructured data sources">
+                <thead>
+                  <tr><th>Document Type</th><th>Use Case</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Equity Research Reports</td><td>Stock analysis &amp; company performance</td></tr>
+                  <tr><td>Bond Research Reports</td><td>Fixed income strategy insights</td></tr>
+                  <tr><td>Market Summaries</td><td>Macro-economic trend analysis</td></tr>
+                  <tr><td>Economic Summaries</td><td>Sector-level inflation &amp; growth trends</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="accordion__item" role="listitem">
+            <button class="accordion__trigger" aria-expanded="false" aria-controls="acc-tools" id="acc-btn-tools">
+              Tool-to-Request Mapping
+              <svg class="accordion__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.5 2 4.5l1-1 5 5 5-5 1 1z"/></svg>
+            </button>
+            <div class="accordion__panel" id="acc-tools" role="region" aria-labelledby="acc-btn-tools">
+              <table class="schema-table" aria-label="Tool to request mapping">
+                <thead>
+                  <tr><th>Natural Language Query</th><th>Tool Used</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><em>"Who are my top 5 clients employed by IBM ranked by holdings?"</em></td>
+                    <td><span class="code">Text2SQL</span></td>
+                  </tr>
+                  <tr>
+                    <td><em>"Give me address details of premier clients in Atlanta."</em></td>
+                    <td><span class="code">Text2SQL</span> + Role-Based Access</td>
+                  </tr>
+                  <tr>
+                    <td><em>"Find other clients in a 5-mile radius."</em></td>
+                    <td><span class="code">PyZipcodes Geo API</span></td>
+                  </tr>
+                  <tr>
+                    <td><em>"What is the trend for medical care inflation?"</em></td>
+                    <td><span class="code">RAG</span></td>
+                  </tr>
+                  <tr>
+                    <td><em>"Set up time to call the client about a follow-up."</em></td>
+                    <td><span class="code">Scheduling API</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div><!-- /accordion -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ── -->
+  <section id="demo" class="cta-section" aria-labelledby="cta-heading">
+    <div class="container">
+      <p class="section__label" style="text-align:center;">Get Started</p>
+      <h2 class="section__title reveal" id="cta-heading">
+        Ready to see <strong>Agentic AI</strong> in action?
+      </h2>
+      <p class="section__desc reveal">
+        IBM Client Engineering is available to work alongside your team — rapidly prototyping, co-creating, and delivering production-ready AI solutions tailored to financial services.
+      </p>
+      <div style="display:flex; gap:var(--cds-spacing-04); justify-content:center; flex-wrap:wrap;">
+        <a class="btn btn--primary" href="mailto:clientengineering@ibm.com">
+          Contact Client Engineering
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8.22 2.22a.75.75 0 0 1 1.06 0l5.25 5.25a.75.75 0 0 1 0 1.06l-5.25 5.25a.75.75 0 0 1-1.06-1.06l3.97-3.97H1.75a.75.75 0 0 1 0-1.5h10.44L8.22 3.28a.75.75 0 0 1 0-1.06z"/></svg>
+        </a>
+        <a class="btn btn--ghost" href="https://www.ibm.com/watsonx" target="_blank" rel="noopener noreferrer">
+          Learn about watsonx ↗
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── Footer ── -->
+<footer class="footer" role="contentinfo">
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        <p class="footer__brand-name">IBM Client Engineering</p>
+        <p class="footer__brand-desc">Financial Services Market · 2025<br>Agentic AI in Wealth Management</p>
+      </div>
+      <div>
+        <p class="footer__col-title">Solution</p>
+        <ul class="footer__links" role="list">
+          <li><a class="footer__link" href="#overview">Overview</a></li>
+          <li><a class="footer__link" href="#value">Business Value</a></li>
+          <li><a class="footer__link" href="#journey">User Journey</a></li>
+          <li><a class="footer__link" href="#architecture">Architecture</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer__col-title">IBM</p>
+        <ul class="footer__links" role="list">
+          <li><a class="footer__link" href="https://www.ibm.com/watsonx" target="_blank" rel="noopener noreferrer">watsonx Platform</a></li>
+          <li><a class="footer__link" href="https://carbondesignsystem.com" target="_blank" rel="noopener noreferrer">Carbon Design System</a></li>
+          <li><a class="footer__link" href="https://www.ibm.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr class="footer__divider" />
+    <div class="footer__bottom">
+      <span>© 2025 IBM Corporation. All rights reserved.</span>
+      <span class="footer__confidential" role="note" aria-label="Document classification: IBM Confidential">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 1a3 3 0 0 0-3 3v1H2v6h8V5H9V4a3 3 0 0 0-3-3zm0 1a2 2 0 0 1 2 2v1H4V4a2 2 0 0 1 2-2zm0 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
+        IBM Confidential
+      </span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── Tab navigation (keyboard + click) ──
+  (function () {
+    const tabs = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.tab-panel');
+
+    function activateTab(target) {
+      tabs.forEach(t => {
+        t.setAttribute('aria-selected', 'false');
+        t.setAttribute('tabindex', '-1');
+      });
+      panels.forEach(p => p.classList.remove('active'));
+
+      target.setAttribute('aria-selected', 'true');
+      target.removeAttribute('tabindex');
+      const panelId = target.getAttribute('aria-controls');
+      document.getElementById(panelId).classList.add('active');
+      target.focus();
+    }
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => activateTab(tab));
+      tab.addEventListener('keydown', e => {
+        let next;
+        if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+        if (e.key === 'ArrowLeft')  next = tabs[(i - 1 + tabs.length) % tabs.length];
+        if (e.key === 'Home') next = tabs[0];
+        if (e.key === 'End')  next = tabs[tabs.length - 1];
+        if (next) { e.preventDefault(); activateTab(next); }
+      });
+    });
+
+    // Set initial tabindex
+    tabs.forEach((t, i) => {
+      if (i !== 0) t.setAttribute('tabindex', '-1');
+    });
+  })();
+
+  // ── Accordion ──
+  document.querySelectorAll('.accordion__trigger').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      const panelId  = btn.getAttribute('aria-controls');
+      const panel    = document.getElementById(panelId);
+
+      btn.setAttribute('aria-expanded', String(!expanded));
+      panel.classList.toggle('open', !expanded);
+    });
+  });
+
+  // ── Scroll-reveal via IntersectionObserver ──
+  const revealTargets = document.querySelectorAll(
+    '.reveal, .value-card, .arch-card, .stat, .tech-item'
+  );
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealTargets.forEach(el => observer.observe(el));
+
+  // ── Smooth anchor scrolling with offset for sticky nav ──
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const id = a.getAttribute('href').slice(1);
+      const target = document.getElementById(id);
+      if (!target) return;
+      e.preventDefault();
+      const offset = 56; // nav height
+      const top = target.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top, behavior: 'smooth' });
+    });
+  });
+</script>
+
+</body>
+</html>
